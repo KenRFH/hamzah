@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>حصاد الهمزة: الهمزة المتوسطة والمتطرفة</title>
+<link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Cairo:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#FFF3DA;--panel:#FFFCF4;--ink:#2A2118;--soft:#6B5D4D;--line:#E6D3AC;--accent:#D9541E;--jade:#2E7D32;--coral:#C0392B;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#1B1510;--panel:#271E16;--ink:#F6EBD6;--soft:#B9A98F;--line:#43362A;--accent:#FF8A4C;--jade:#7BD27F;--coral:#FF8A78}}
+:root[data-theme="dark"]{--bg:#1B1510;--panel:#271E16;--ink:#F6EBD6;--soft:#B9A98F;--line:#43362A;--accent:#FF8A4C;--jade:#7BD27F;--coral:#FF8A78}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:'Cairo',system-ui,sans-serif;line-height:1.6;display:flex;justify-content:center;min-height:100vh}
+.app{width:100%;max-width:760px;padding:14px 12px 30px}
+.ar{font-family:'Amiri',serif;direction:rtl}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,summary:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+.hud{display:flex;justify-content:space-between;margin-bottom:8px;font-size:14px;color:var(--soft)}
+.hud b{color:var(--ink)}
+canvas{display:block;width:100%;height:auto;border-radius:16px;border:2px solid var(--line)}
+.panel{margin-top:12px;background:var(--panel);border:2px solid var(--line);border-radius:16px;padding:16px}
+h1{margin:0 0 6px;font-size:28px;line-height:1.3}
+p{margin:0 0 10px;color:var(--soft);font-size:16px}
+mark{background:none;color:var(--accent)}
+.btn{width:100%;border:2px solid var(--line);background:var(--bg);border-radius:12px;padding:12px;font-weight:600;transition:transform .15s,border-color .15s}
+.btn:hover:not(:disabled){border-color:var(--accent)}.btn:active{transform:scale(.97)}
+.btn.main{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.rules{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin:0 0 14px}
+.rules div{background:var(--bg);border-radius:12px;padding:10px 12px;font-size:15px}
+.rules .ar{font-size:30px;display:block;line-height:1.3;color:var(--accent)}
+.lat{font-size:44px;font-weight:700;text-align:center;line-height:1.6;margin:2px 0 8px}
+.ask{text-align:center;font-weight:600;margin:0 0 10px;color:var(--ink)}
+.seats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.seats .btn{padding:8px 4px;text-align:center}
+.seats .btn .ar{display:block;font-size:34px;line-height:1.2}
+.seats .btn small{font-size:13px;font-weight:400;color:var(--soft)}
+.seats .btn.ok{border-color:var(--jade);background:color-mix(in srgb,var(--jade) 22%,var(--bg))}
+.seats .btn.no{border-color:var(--coral);background:color-mix(in srgb,var(--coral) 20%,var(--bg))}
+.fb{margin-top:14px;padding-top:14px;border-top:2px dashed var(--line)}
+.fb .word{font-size:52px;text-align:center;line-height:1.5}
+.fb h3{margin:0 0 4px;font-size:18px}
+.fb p{color:var(--ink);margin-bottom:10px}
+details{margin-top:12px;font-size:15px;color:var(--soft)}
+summary{cursor:pointer;font-weight:600}
+.miss{list-style:none;padding:0;margin:12px 0;display:grid;gap:6px;text-align:start}
+.miss li{display:flex;justify-content:space-between;align-items:center;background:var(--bg);border-radius:10px;padding:8px 12px;font-size:15px}
+.miss .ar{font-size:26px}
+.hidden{display:none!important}
+.big{font-size:52px;font-weight:700;line-height:1.1}
+@media (max-width:460px){.seats{grid-template-columns:repeat(2,1fr)}.lat{font-size:34px}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="hud"><span>الجولة <b id="rd">0</b></span><span>النقاط <b id="sc">0</b></span></div>
+  <canvas id="c" width="800" height="340" role="img" aria-label="بستان فيه أربع سلال: الألف، والواو، والياء، والسطر"></canvas>
+
+  <div class="panel" id="intro">
+    <h1>حصاد الهمزة</h1>
+    <p>اقطف الثمرة من الشجرة. كل ثمرة تحمل كلمة. ضعها في السلة الصحيحة: على أيّ شيء تُكتب الهمزة في هذه الكلمة؟</p>
+    <div class="rules">
+      <div><span class="ar">ئ</span>الكسرة ← على <b>الياء</b> (نبرة)</div>
+      <div><span class="ar">ؤ</span>الضمة ← على <b>الواو</b></div>
+      <div><span class="ar">أ</span>الفتحة ← على <b>الألف</b></div>
+      <div><span class="ar">ء</span>بعد ساكن في آخر الكلمة ← <b>على السطر</b></div>
+    </div>
+    <p>في وسط الكلمة قارن حركة الهمزة بحركة الحرف الذي قبلها، واكتبها على ما يناسب الأقوى. ترتيب القوة: الكسرة، ثم الضمة، ثم الفتحة، ثم السكون. وفي آخر الكلمة انظر إلى حركة الحرف الذي قبل الهمزة.</p>
+    <button class="btn main" onclick="start()">ابدأ الحصاد</button>
+  </div>
+
+  <div class="panel hidden" id="play">
+    <div class="lat ar" id="lat"></div>
+    <p class="ask">تُكتب الهمزة في هذه الكلمة على…</p>
+    <div class="seats" id="seats"></div>
+    <div class="fb hidden" id="fb">
+      <div class="word ar" id="word"></div>
+      <h3 id="fbt"></h3>
+      <p id="why"></p>
+      <button class="btn main" id="nx" onclick="nextRound()">اقطف الثمرة التالية</button>
+    </div>
+    <details><summary>ملخص القواعد</summary>
+      <p style="margin-top:8px">القوة: الكسرة (الياء)، ثم الضمة (الواو)، ثم الفتحة (الألف)، ثم السكون. بعد الألف الساكنة، أو في آخر الكلمة بعد حرف ساكن، تُكتب الهمزة مفردة على السطر.</p></details>
+  </div>
+
+  <div class="panel hidden" id="end" style="text-align:center">
+    <p id="endMsg" style="margin-bottom:2px"></p>
+    <div class="big" id="endSc">0</div>
+    <p>نقطة</p>
+    <div id="missBox" class="hidden"><p style="text-align:start;font-weight:600;color:var(--ink);margin:0">تحتاج إلى مراجعة</p><ul class="miss" id="miss"></ul></div>
+    <button class="btn main" onclick="start()">احصد مرة أخرى</button>
+  </div>
+</div>
+
+<script>
+var $=function(i){return document.getElementById(i)};
+var SEAT=[{c:"أ",n:"الألف"},{c:"ؤ",n:"الواو"},{c:"ئ",n:"الياء"},{c:"ء",n:"السطر"}];
+// [word, letters with the hamzah left bare (the prompt), answer seat, explanation]
+var D=[
+["سُؤَال","سُ + ءَ + ا + ل",1,"قبل الهمزة ضمة والهمزة مفتوحة. الضمة أقوى من الفتحة، فتُكتب على الواو."],
+["سَأَلَ","سَ + ءَ + لَ",0,"قبل الهمزة فتحة والهمزة مفتوحة، فتُكتب على الألف."],
+["سُئِلَ","سُ + ءِ + لَ",2,"الهمزة مكسورة، والكسرة أقوى الحركات، فتُكتب على الياء (نبرة)."],
+["رَئِيس","رَ + ءِ + ي + س",2,"الهمزة مكسورة، والكسرة أقوى من الفتحة قبلها، فتُكتب على نبرة."],
+["مِئَة","مِ + ءَ + ة",2,"قبل الهمزة كسرة، وهي أقوى من فتحة الهمزة، فتُكتب على نبرة."],
+["فُؤَاد","فُ + ءَ + ا + د",1,"الضمة قبل الهمزة أقوى من فتحتها، فتُكتب على الواو."],
+["رُؤُوس","رُ + ءُ + و + س",1,"ضمة مع ضمة، فتُكتب على الواو."],
+["مَسْأَلَة","مَ + سْ + ءَ + لَ + ة",0,"قبل الهمزة ساكن، فنتبع حركة الهمزة: فتحة، فتُكتب على الألف."],
+["مَسْؤُول","مَ + سْ + ءُ + و + ل",1,"قبل الهمزة ساكن والهمزة مضمومة، فتُكتب على الواو."],
+["رَأْس","رَ + ءْ + س",0,"الهمزة ساكنة وقبلها فتحة، فتُكتب على الألف."],
+["بِئْر","بِ + ءْ + ر",2,"الهمزة ساكنة وقبلها كسرة، فتُكتب على الياء (نبرة)."],
+["مُؤْمِن","مُ + ءْ + مِ + ن",1,"الهمزة ساكنة وقبلها ضمة، فتُكتب على الواو."],
+["قِرَاءَة","قِ + رَ + ا + ءَ + ة",3,"قبل الهمزة ألف ساكنة والهمزة مفتوحة، فتُكتب على السطر."],
+["جَاءَ","جَ + ا + ءَ",3,"قبل الهمزة ألف ساكنة والهمزة مفتوحة، فتُكتب على السطر."],
+["سَمَاء","سَ + مَ + ا + ء",3,"همزة متطرفة بعد ألف ساكنة، فتُكتب على السطر."],
+["قِثَّاء","قِ + ثَّ + ا + ء",3,"همزة متطرفة بعد ألف ساكنة، فتُكتب على السطر."],
+["جُزْء","جُ + زْ + ء",3,"همزة متطرفة بعد حرف ساكن، فتُكتب على السطر."],
+["مِلْء","مِ + لْ + ء",3,"همزة متطرفة بعد حرف ساكن، فتُكتب على السطر."],
+["شَيْء","شَ + يْ + ء",3,"همزة متطرفة بعد ياء ساكنة، فتُكتب على السطر."],
+["قَرَأَ","قَ + رَ + ءَ",0,"همزة متطرفة قبلها فتحة، فتُكتب على الألف."],
+["قَارِئ","قَ + ا + رِ + ء",2,"همزة متطرفة قبلها كسرة، فتُكتب على الياء (نبرة)."],
+["يَجْرُؤ","يَ + جْ + رُ + ء",1,"همزة متطرفة قبلها ضمة، فتُكتب على الواو."],
+["نَبَأ","نَ + بَ + ء",0,"همزة متطرفة قبلها فتحة، فتُكتب على الألف."],
+["هَنِيئًا","هَ + نِ + ي + ءً + ا",2,"همزة بعد ياء ساكنة، ومع تنوين النصب تُكتب على نبرة."]
+];
+var FR=["🍎","🍊","🍐","🍇","🍌","🍉","🍓","🍍","🥭","🍑","🍋","🥝"];
+// right-to-left so the baskets line up with the RTL button grid
+var BX=[690,497,303,110],BT=240,GY=318,ROUNDS=12;
+var cv=$("c"),ctx=cv.getContext("2d");
+var Q,r,score,miss,B,fruit,glow,t=0,last=0,busy=true,idle=true;
+
+function hl(s){return s.replace(/([ءأؤئ][ً-ْ]*)/g,"<mark>$1</mark>")}
+function start(){
+  Q=D.slice().sort(function(){return Math.random()-.5}).slice(0,ROUNDS);
+  r=-1;score=0;miss=[];B=[[],[],[],[]];fruit=null;idle=false;
+  $("intro").classList.add("hidden");$("end").classList.add("hidden");$("play").classList.remove("hidden");
+  nextRound();
+}
+function nextRound(){
+  r++;if(r>=Q.length)return finish();
+  var q=Q[r];busy=false;
+  fruit={e:FR[Math.floor(Math.random()*FR.length)],x:400,y:112,s:0,ph:"hang",ft:0,wilt:false};
+  $("rd").textContent=(r+1)+" من "+Q.length;$("sc").textContent=score;
+  $("lat").innerHTML=hl(q[1]);$("fb").classList.add("hidden");
+  $("seats").innerHTML="";
+  SEAT.forEach(function(s,i){
+    var b=document.createElement("button");b.className="btn";
+    b.innerHTML='<span class="ar">'+s.c+'</span><small>'+s.n+'</small>';
+    b.onclick=function(){pick(i)};$("seats").appendChild(b);
+  });
+}
+function pick(i){
+  if(busy)return;busy=true;
+  var q=Q[r],ok=i===q[2];
+  [].forEach.call($("seats").children,function(b,k){b.disabled=true;if(k===q[2])b.classList.add("ok");else if(k===i)b.classList.add("no")});
+  fruit.ph="fall";fruit.ft=0;fruit.x0=fruit.x;fruit.tx=BX[i];fruit.T=Math.sqrt(2*((ok?BT+4:GY-30)-fruit.y)/820);fruit.ok=ok;fruit.i=i;
+}
+function landed(){
+  var q=Q[r],ok=fruit.ok;
+  if(ok){score+=10;B[fruit.i].push(fruit.e);fruit.ph="gone"}else{fruit.wilt=true;fruit.ph="rest";miss.push(q)}
+  glow={i:q[2],until:t+1.4};$("sc").textContent=score;
+  $("word").innerHTML=hl(q[0]);
+  $("fbt").textContent=ok?"أحسنت! حصلت على ١٠ نقاط":"ليس صحيحًا. الصواب: على "+SEAT[q[2]].n;
+  $("fbt").style.color=ok?"var(--jade)":"var(--coral)";
+  $("why").textContent=q[3];
+  $("nx").textContent=r===Q.length-1?"عرض النتيجة":"اقطف الثمرة التالية";
+  $("fb").classList.remove("hidden");
+}
+function finish(){
+  $("play").classList.add("hidden");$("end").classList.remove("hidden");
+  var ok=Q.length-miss.length;
+  $("endMsg").textContent=ok===Q.length?"ممتاز! كل السلال صحيحة.":ok>=9?"حصاد وفير!":"انتهى الحصاد. هيا نراجع الأخطاء.";
+  $("endSc").textContent=score;
+  $("miss").innerHTML=miss.map(function(q){return '<li><span class="ar">'+hl(q[0])+'</span><span>'+SEAT[q[2]].c+' على '+SEAT[q[2]].n+'</span></li>'}).join("");
+  $("missBox").classList.toggle("hidden",miss.length===0);
+}
+
+function update(dt){
+  t+=dt;if(!fruit)return;
+  if(fruit.ph==="hang"){fruit.s=Math.min(1,fruit.s+dt*2.5);fruit.x=400+Math.sin(t*2)*6}
+  else if(fruit.ph==="fall"){
+    fruit.ft+=dt;var k=Math.min(1,fruit.ft/fruit.T);
+    fruit.x=fruit.x0+(fruit.tx-fruit.x0)*k;fruit.y=112+410*fruit.ft*fruit.ft;
+    if(fruit.ft>=fruit.T){fruit.y=fruit.ok?BT+4:GY-30;fruit.x=fruit.tx;landed()}
+  }
+}
+function emoji(e,x,y,s,a){ctx.globalAlpha=a==null?1:a;ctx.font=Math.round(36*s)+"px serif";ctx.textAlign="center";ctx.textBaseline="middle";ctx.fillText(e,x,y);ctx.globalAlpha=1}
+function render(){
+  var g=ctx.createLinearGradient(0,0,0,GY);g.addColorStop(0,"#8ED2FF");g.addColorStop(1,"#EAF8FF");
+  ctx.fillStyle=g;ctx.fillRect(0,0,800,340);
+  ctx.fillStyle="#FFE17A";ctx.beginPath();ctx.arc(76,150,32,0,7);ctx.fill();
+  ctx.fillStyle="#7FC46A";ctx.beginPath();ctx.ellipse(160,GY+30,360,70,0,0,7);ctx.fill();ctx.beginPath();ctx.ellipse(640,GY+34,380,70,0,0,7);ctx.fill();
+  ctx.fillStyle="#5FAE4D";ctx.fillRect(0,GY,800,40);
+  ctx.strokeStyle="#7B4B25";ctx.lineWidth=14;ctx.lineCap="round";ctx.beginPath();ctx.moveTo(250,70);ctx.quadraticCurveTo(400,92,550,70);ctx.stroke();
+  for(var x=-20;x<830;x+=64){ctx.fillStyle=(x/64|0)%2?"#3E9A48":"#4DAE55";ctx.beginPath();ctx.arc(x,22+Math.sin(x)*8,58,0,7);ctx.fill()}
+  if(fruit&&fruit.ph==="hang"){ctx.strokeStyle="#4B7A2E";ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(400,76);ctx.lineTo(fruit.x,fruit.y-16);ctx.stroke()}
+  BX.forEach(function(bx,i){
+    B[i]&&B[i].forEach(function(e,k){emoji(e,bx-42+(k%4)*28,BT+6-Math.floor(k/4)*20,.78)});
+  });
+  if(fruit&&fruit.ph!=="gone"){
+    if(fruit.wilt){emoji(fruit.e,fruit.x,fruit.y,.9,.4)}else{emoji(fruit.e,fruit.x,fruit.y,fruit.s==null?1:Math.max(.05,fruit.s))}
+  }
+  BX.forEach(function(bx,i){
+    var on=glow&&glow.i===i&&t<glow.until;
+    ctx.fillStyle=on?"#F6B73C":"#A9703A";
+    ctx.beginPath();ctx.moveTo(bx-62,BT+14);ctx.lineTo(bx+62,BT+14);ctx.lineTo(bx+50,BT+72);ctx.lineTo(bx-50,BT+72);ctx.closePath();ctx.fill();
+    ctx.strokeStyle="rgba(60,30,10,.35)";ctx.lineWidth=2;
+    for(var k=1;k<4;k++){ctx.beginPath();ctx.moveTo(bx-62+k*4,BT+14+k*14);ctx.lineTo(bx+62-k*4,BT+14+k*14);ctx.stroke()}
+    ctx.fillStyle="#7A4A22";ctx.fillRect(bx-66,BT+8,132,10);
+    ctx.fillStyle="#fff";ctx.font="700 40px Amiri, serif";ctx.textAlign="center";ctx.textBaseline="middle";
+    ctx.fillText(SEAT[i].c,bx,BT+50);
+  });
+  ctx.fillStyle="rgba(42,33,24,.75)";ctx.font="600 15px Cairo, sans-serif";ctx.textBaseline="alphabetic";
+  SEAT.forEach(function(s,i){ctx.fillText("على "+s.n,BX[i],GY+28)});
+}
+function loop(ts){var dt=Math.min(.033,(ts-last)/1000||0);last=ts;update(dt);render();requestAnimationFrame(loop)}
+B=[[],[],[],[]];fruit={e:"🍎",x:400,y:112,s:1,ph:"hang"};requestAnimationFrame(loop);
+</script>
+</body>
+</html>
